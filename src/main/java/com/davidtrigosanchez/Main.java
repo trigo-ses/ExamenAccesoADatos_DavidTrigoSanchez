@@ -57,7 +57,10 @@ public class Main {
             System.out.println(ficha);
             ficha.getVisitas().forEach(v -> System.out.println("  -> " + v));
 
-
+            // H8: moverVisita
+            System.out.println("\n=== H8: moverVisita ===");
+            hibernateService.moverVisita(1, 1);
+            System.out.println("Visita ID 1 movida a Luna (ID 1).");
 
 
 
