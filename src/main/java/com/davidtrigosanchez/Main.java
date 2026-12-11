@@ -39,7 +39,9 @@ public class Main {
             jdbcService.registrarVisita(1, LocalDate.of(2026, 12, 11), "Primera vacuna", new BigDecimal("40.00"));
             System.out.println("Visita registrada para Luna (ID 1).");
 
-
+            // H5: facturacionPorMascota
+            System.out.println("\n=== H5: facturacionPorMascota ===");
+            System.out.println("Facturación Nala (ID 3): " + jdbcService.facturacionPorMascota(3) + " €");
 
 
 
