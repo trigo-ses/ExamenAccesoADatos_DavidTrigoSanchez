@@ -11,9 +11,9 @@ import java.util.List;
 
 public class JdbcService {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/veterinaria?useSSL=false&serverTimezone=UTC";
-    private static final String USER = "root";
-    private static final String PASSWORD = "";
+    private static final String URL = "jdbc:mysql://localhost:32770/veterinaria?useSSL=false&serverTimezone=UTC";
+    private static final String USER = "user";
+    private static final String PASSWORD = "pwd";
 
     private Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
@@ -21,6 +21,10 @@ public class JdbcService {
 
     // H3: Importar mascotas sin duplicar (mismo nombre y mismo dueño)
     public int importarMascotas(List<MascotaRecord> mascotas) throws SQLException {
+        if (mascotas == null || mascotas.isEmpty()) {
+            return 0;
+        }
+
         String sqlCheck = "SELECT id FROM mascota WHERE nombre = ? AND nombre_dueno = ?";
         String sqlInsertMascota = "INSERT INTO mascota (nombre, especie, fecha_nacimiento, nombre_dueno, telefono_dueno, ultima_visita) VALUES (?, ?, ?, ?, ?, ?)";
         String sqlInsertVisita = "INSERT INTO visita (fecha, motivo, importe, mascota_id) VALUES (?, ?, ?, ?)";
@@ -48,6 +52,7 @@ public class JdbcService {
                     if (ultimaVisita == null && m.visitas() != null && !m.visitas().isEmpty()) {
                         ultimaVisita = m.visitas().stream()
                                 .map(VisitaRecord::fecha)
+                                .filter(f -> f != null)
                                 .max(Comparator.naturalOrder())
                                 .orElse(null);
                     }
@@ -62,13 +67,15 @@ public class JdbcService {
 
                     int mascotaId;
                     try (ResultSet keys = psMascota.getGeneratedKeys()) {
-                        keys.next();
+                        if (!keys.next()) {
+                            throw new SQLException("No se pudo obtener el ID generado para la mascota: " + m.nombre());
+                        }
                         mascotaId = keys.getInt(1);
                     }
 
                     if (m.visitas() != null) {
                         for (VisitaRecord v : m.visitas()) {
-                            psVisita.setDate(1, Date.valueOf(v.fecha()));
+                            psVisita.setDate(1, v.fecha() != null ? Date.valueOf(v.fecha()) : null);
                             psVisita.setString(2, v.motivo());
                             psVisita.setBigDecimal(3, v.importe());
                             psVisita.setInt(4, mascotaId);
@@ -98,13 +105,14 @@ public class JdbcService {
             try (PreparedStatement psVisita = conn.prepareStatement(sqlInsertVisita);
                  PreparedStatement psUpdate = conn.prepareStatement(sqlUpdateMascota)) {
 
-                psVisita.setDate(1, Date.valueOf(fecha));
+                Date sqlFecha = fecha != null ? Date.valueOf(fecha) : null;
+
+                psVisita.setDate(1, sqlFecha);
                 psVisita.setString(2, motivo);
                 psVisita.setBigDecimal(3, importe);
                 psVisita.setInt(4, mascotaId);
                 psVisita.executeUpdate();
 
-                Date sqlFecha = Date.valueOf(fecha);
                 psUpdate.setDate(1, sqlFecha);
                 psUpdate.setInt(2, mascotaId);
                 psUpdate.setDate(3, sqlFecha);
@@ -128,7 +136,8 @@ public class JdbcService {
             ps.setInt(1, mascotaId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getBigDecimal("total");
+                    BigDecimal total = rs.getBigDecimal("total");
+                    return total != null ? total : BigDecimal.ZERO;
                 }
             }
         }
