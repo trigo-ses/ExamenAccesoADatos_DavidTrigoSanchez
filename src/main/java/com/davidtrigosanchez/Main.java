@@ -29,6 +29,22 @@ public class Main {
             ficherosService.generarAgenda(mascotasJson, LocalDate.of(2026, 12, 25), "agenda_2026-12-25.txt");
             System.out.println("Agendas generadas correctamente.");
 
+            // H3: importarMascotas
+            System.out.println("\n=== H3: importarMascotas ===");
+            System.out.println("1ª ejecución: " + jdbcService.importarMascotas(mascotasJson) + " insertadas.");
+            System.out.println("2ª ejecución: " + jdbcService.importarMascotas(mascotasJson) + " insertadas.");
+
+
+
+
+
+
+
+
+
+
+
+
 
         } catch (Exception e) {
             e.printStackTrace();
