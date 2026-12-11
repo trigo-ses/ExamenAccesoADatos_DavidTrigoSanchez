@@ -62,7 +62,14 @@ public class Main {
             hibernateService.moverVisita(1, 1);
             System.out.println("Visita ID 1 movida a Luna (ID 1).");
 
-
+            // H9: visitasCaras
+            System.out.println("\n=== H9: visitasCaras ===");
+            List<Visita> caras = hibernateService.visitasCaras(new BigDecimal("35.00"));
+            for (Visita v : caras) {
+                System.out.printf("Fecha: %s | Motivo: %s | Importe: %.2f € | Mascota: %s | Dueño: %s%n",
+                        v.getFecha(), v.getMotivo(), v.getImporte(),
+                        v.getMascota().getNombre(), v.getMascota().getNombreDueno());
+            }
 
         } catch (Exception e) {
             e.printStackTrace();
