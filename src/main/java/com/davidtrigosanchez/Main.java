@@ -23,6 +23,12 @@ public class Main {
             List<MascotaRecord> mascotasJson = ficherosService.leerMascotas("mascotas.json");
             mascotasJson.forEach(System.out::println);
 
+            // H2: generarAgenda
+            System.out.println("\n=== H2: generarAgenda ===");
+            ficherosService.generarAgenda(mascotasJson, LocalDate.of(2026, 5, 18), "agenda_2026-05-18.txt");
+            ficherosService.generarAgenda(mascotasJson, LocalDate.of(2026, 12, 25), "agenda_2026-12-25.txt");
+            System.out.println("Agendas generadas correctamente.");
+
 
         } catch (Exception e) {
             e.printStackTrace();
