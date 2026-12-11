@@ -51,7 +51,11 @@ public class Main {
             hibernateService.guardarMascotaConVisitas(nueva);
             System.out.println("Guardada mascota con ID: " + nueva.getId());
 
-
+            // H7: buscarFichaCompleta
+            System.out.println("\n=== H7: buscarFichaCompleta ===");
+            Mascota ficha = hibernateService.buscarFichaCompleta(4);
+            System.out.println(ficha);
+            ficha.getVisitas().forEach(v -> System.out.println("  -> " + v));
 
 
 
