@@ -43,7 +43,13 @@ public class Main {
             System.out.println("\n=== H5: facturacionPorMascota ===");
             System.out.println("Facturación Nala (ID 3): " + jdbcService.facturacionPorMascota(3) + " €");
 
-
+            // H6: guardarMascotaConVisitas
+            System.out.println("\n=== H6: guardarMascotaConVisitas ===");
+            Mascota nueva = new Mascota("Rocky", "Perro", LocalDate.of(2021, 5, 20), "Carlos Gómez", "611223344");
+            nueva.addVisita(new Visita(LocalDate.of(2026, 10, 1), "Urgencia", new BigDecimal("95.00")));
+            nueva.addVisita(new Visita(LocalDate.of(2026, 10, 15), "Revisión", new BigDecimal("30.00")));
+            hibernateService.guardarMascotaConVisitas(nueva);
+            System.out.println("Guardada mascota con ID: " + nueva.getId());
 
 
 
